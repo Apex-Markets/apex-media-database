@@ -39,6 +39,18 @@ iOS app → Node/Express API on Render → PostgreSQL on Render
 5. Weekly activity and growth
 6. Engagement by post sentiment
 
+## Python & Excel: signal backtest
+`backtest.py` tests a simple bullish/bearish signal (price vs. 50-day moving average) on 5 years of daily data for AAPL, MSFT, NVDA, TSLA, AMZN, and SPY, scoring each call at 30, 60, and 90 days, the same way Tyger AI scores user predictions. Results are exported to `signal_backtest.xlsx` (summary, chart, method).
+
+![30-day hit rate](hit_rate_30d.png)
+
+**Findings**
+- Bullish calls were "correct" 56–68% of the time for most tickers, but largely because prices rose over the period; bearish calls had low hit rates for the same reason.
+- Average 30-day returns were *higher* after bearish signals than bullish ones for 5 of 6 tickers (e.g., AMZN +3.1% vs. +0.5%), pointing to mean reversion rather than momentum over this period. NVDA was the exception.
+- TSLA's bullish signals were right only ~42% of the time, with negative average returns.
+
+**Limitations:** single 5-year window, overlapping holding periods, no transaction costs.
+
 ## Next improvements
 - Add foreign keys across all user and post references (several tables store user IDs as `text`, which blocks this today).
 - Standardize timestamps on `timestamptz`.
