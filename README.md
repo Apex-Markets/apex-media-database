@@ -30,6 +30,15 @@ iOS app → Node/Express API on Render → PostgreSQL on Render
 - **Data integrity:** composite primary keys enforce one like per user per post and one vote per user per poll; `direct_key` prevents duplicate DM threads.
 - **Soft deletes:** `users.is_deleted` keeps history intact.
 
+- ## Analysis queries
+`queries.sql` contains investment and engagement analytics on the app's data, using CTEs, window functions (`RANK`, `LAG`), conditional aggregation (`FILTER`), and date bucketing:
+1. Prediction accuracy leaderboard
+2. Bull vs. bear accuracy at 30/60/90 days
+3. Most-discussed tickers and crowd sentiment
+4. Average price move after a call
+5. Weekly activity and growth
+6. Engagement by post sentiment
+
 ## Next improvements
 - Add foreign keys across all user and post references (several tables store user IDs as `text`, which blocks this today).
 - Standardize timestamps on `timestamptz`.
