@@ -30,7 +30,7 @@ iOS app → Node/Express API on Render → PostgreSQL on Render
 - **Data integrity:** composite primary keys enforce one like per user per post and one vote per user per poll; `direct_key` prevents duplicate DM threads.
 - **Soft deletes:** `users.is_deleted` keeps history intact.
 
-- ## Analysis queries
+## Analysis queries
 `queries.sql` contains investment and engagement analytics on the app's data, using CTEs, window functions (`RANK`, `LAG`), conditional aggregation (`FILTER`), and date bucketing:
 1. Prediction accuracy leaderboard
 2. Bull vs. bear accuracy at 30/60/90 days
@@ -39,17 +39,18 @@ iOS app → Node/Express API on Render → PostgreSQL on Render
 5. Weekly activity and growth
 6. Engagement by post sentiment
 
-## Python & Excel: signal backtest
-`backtest.py` tests a simple bullish/bearish signal (price vs. 50-day moving average) on 5 years of daily data for AAPL, MSFT, NVDA, TSLA, AMZN, and SPY, scoring each call at 30, 60, and 90 days, the same way Tyger AI scores user predictions. Results are exported to `signal_backtest.xlsx` (summary, chart, method).
+## Python & Excel: testing my own investing rule
+One of my personal investing rules is to buy quality stocks trading well below their previous high. `backtest.py` tests that rule on 5 years of daily data: for each day, it checks whether a stock was 20%+ below its highest close so far, then measures whether the price was higher 30, 60, and 90 days later. Results are exported to `signal_backtest.xlsx` (summary, chart, method).
 
 ![30-day hit rate](hit_rate_30d.png)
 
 **Findings**
-- Bullish calls were "correct" 56–68% of the time for most tickers, but largely because prices rose over the period; bearish calls had low hit rates for the same reason.
-- Average 30-day returns were *higher* after bearish signals than bullish ones for 5 of 6 tickers (e.g., AMZN +3.1% vs. +0.5%), pointing to mean reversion rather than momentum over this period. NVDA was the exception.
-- TSLA's bullish signals were right only ~42% of the time, with negative average returns.
+- For large, established companies the rule worked well: buying 20%+ below the high beat buying near it for Apple (81% vs. 54% of 30-day buys up; +5.9% vs. +0.9% average return) and Microsoft (+3.7% vs. +0.2%).
+- For momentum stocks it didn't: Micron did better when bought near its high (+31% vs. +11% over 90 days).
+- To check for survivorship bias, I also tested stocks that didn't recover. Peloton stayed below its high almost the entire period, and buying it there lost money on average. Intel was mixed.
+- Conclusion: "below the high" works only alongside quality filters, which is why I also screen on valuation (P/E under 40) and future demand before buying.
 
-**Limitations:** single 5-year window, overlapping holding periods, no transaction costs.
+**Limitations:** "ATH" means the highest close within the 5-year window; ALAB data starts at its 2024 IPO; holding periods overlap; no transaction costs.
 
 ## Next improvements
 - Add foreign keys across all user and post references (several tables store user IDs as `text`, which blocks this today).
